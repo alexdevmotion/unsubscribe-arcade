@@ -1,6 +1,6 @@
 import { INK, PAPER, GOLD, PINK, MINT, TITLE, MONO, BODY,
   grad, rect, glow, line, move, fade, text, wrap, star, disk, pad2, number, paintSurface } from './ink.js'
-import { STORY, PERKS, SECTORS, TREATS } from './content.js'
+import { STORY, PERKS, POLICIES } from './content.js'
 import { glyph } from './art.js'
 
 function logo(make) {
@@ -337,6 +337,7 @@ export class Menus {
     this.shade(.84)
     const g = app.run
     this.page('On hold', 'Wave ' + pad2(g.wave) + '  /  ' + g.name + '  /  ' + number(g.score) + ' points')
+    if (g.lap) this.hint(POLICIES[g.policy].join(' • '), y - 205)
     this.button('resume', 'Resume', x, y - 137, 344, 71, MINT, 'play', 31)
     this.button('help', 'How to play', x, y - 34, 344, 71, '#c8adff', 'help', 26)
     this.button('settings', 'Settings', x, y + 69, 344, 71, '#c8adff', 'settings', 27)

@@ -1,6 +1,6 @@
 import { createCanvas, GlobalFonts, Path2D, loadImage } from '@napi-rs/canvas'
 import { mkdirSync, writeFileSync } from 'node:fs'
-import { pathToFileURL } from 'node:url'
+import { fileURLToPath, pathToFileURL } from 'node:url'
 import { Renderer } from '../src/render.js'
 import { Run, STEP } from '../src/game.js'
 
@@ -8,11 +8,11 @@ export async function makeRenderer(width, height) {
   globalThis.Path2D = Path2D
   for (const [file, weight, name] of [['bungee',400,'Bungee'],['space-mono',700,'Space Mono'],['nunito-sans',800,'Nunito Sans']]) {
     const local = new URL('../node_modules/@fontsource/' + file + '/files/' + file + '-latin-' + weight + '-normal.woff2', import.meta.url)
-    GlobalFonts.registerFromPath(local.pathname, name)
+    GlobalFonts.registerFromPath(fileURLToPath(local), name)
   }
   const images = {}
   for (const key of ['nebula','express','cloud','billing','sunday']) {
-    images[key] = await loadImage(new URL('../assets/' + key + '.webp', import.meta.url).pathname)
+    images[key] = await loadImage(fileURLToPath(new URL('../assets/' + key + '.webp', import.meta.url)))
   }
   return new Renderer(createCanvas(width, height), createCanvas, images)
 }

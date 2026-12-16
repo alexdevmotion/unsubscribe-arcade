@@ -1,4 +1,4 @@
-import { FORMS, PERKS, SECTORS, TREATS } from './content.js'
+import { FORMS, PERKS, POLICIES, SECTORS, TREATS } from './content.js'
 
 export const WIDTH = 1200
 export const HEIGHT = 800
@@ -65,7 +65,8 @@ export class Run {
   get wave() { return this.lap * 15 + this.stage + 1 }
   get mult() { return 1 + [4, 9, 15, 25].filter(x => x <= this.streak).length }
   get playing() { return ['entry', 'combat', 'clear', 'wreck'].includes(this.phase) }
-  get slow() { return this.perks.has('slow') ? 0.78 : 1 }
+  get policy() { return this.lap ? (this.lap - 1) % POLICIES.length : -1 }
+  get slow() { return (this.perks.has('slow') ? .78 : 1) * (this.policy === 2 ? 1.24 : 1) }
   get rushTime() { return 10 + this.sector * 1.6 }
   get level() { return this.lap * 3 + this.sector }
 
@@ -102,6 +103,7 @@ export class Run {
     this.incoming = 0
     this.hurt = 0
     this.salvo = 0
+    this.adTime = 3.2
     this.nextDrop = 2 + Math.floor(this.random() * 2)
     this.hurry = 0
     this.attackTime = 1.65
@@ -115,7 +117,7 @@ export class Run {
     this.enter('entry')
     if (this.index === 4) {
       this.sound('boss')
-      const hp = Math.round([255, 585, 1120][this.sector] * (this.pilots === 2 ? 1.62 : 1) * (1 + 0.48 * this.lap))
+      const hp = Math.round(([255, 585, 1120][this.sector] + 290 * Math.min(this.lap, 4)) * (this.pilots === 2 ? 1.62 : 1) * (1 + .21 * this.lap))
       this.boss = { type: this.info.face, x: 600, y: -200, hp, max: hp, flash: 0, alert: 0, angry: false, cooldown: 0 }
       this.bossBeam = 4.2
       this.bossSupply = 3.8
@@ -131,7 +133,7 @@ export class Run {
         if (type === '.') continue
         const baseX = (j - (row.length - 1) / 2) * 108
         const baseY = 90 + i * 81
-        const hp = baseHp[type] + 2 * this.sector + Math.min(this.lap * 2, 12) + (this.pilots - 1)
+        const hp = baseHp[type] + 2 * this.sector + Math.min(this.lap * 3, 15) + (this.pilots - 1)
         this.enemies.push({
           type, hp, max: hp, x: 600 + baseX, y: -140, baseX, baseY,
           r: radius[type], row: i, col: j, delay: i * 0.1 + (i % 2 ? j : row.length - j) * 0.052,
@@ -294,7 +296,8 @@ export class Run {
   }
 
   collect(p, d) {
-    this.score += (d.type === 'donut' ? 225 : 125) * this.mult
+    const price = (d.type === 'donut' ? (this.policy === 2 ? 450 : 225) : 125) * this.mult
+    this.score += price
     this.grow(4.5)
     this.effect('collect', d.x, d.y, { type: d.type })
     if (d.type === 'health') {
@@ -316,7 +319,7 @@ export class Run {
         this.signal('notice', 'Glaze level ' + this.tier + '!')
       } else {
         this.sound('pickup')
-        this.say('+' + (225 * this.mult), p.x, p.y - 48, '#ffe574')
+        this.say('+' + price, p.x, p.y - 48, '#ffe574')
       }
     }
   }
@@ -376,6 +379,26 @@ export class Run {
       } else if (style % 3 === 2) {
         x = 600 + e.baseX + 122 * sin(t * 1.18 + e.row * Math.PI)
         y += 17 * sin(t + e.col * 0.6)
+      }
+      // Later departments put their own spin on the marching formation.
+      if (style === 3) {
+        y += e.baseX * .115 * sin(t * 1.15)
+        x += 24 * cos(t * 2.4 + e.row * .55)
+      } else if (style === 4) {
+        x = 600 + e.baseX + 151 * sin(t * 1.31 + e.row * .6)
+        y = e.baseY + 45 + 58 * sin(t * 1.73 - e.col * .53)
+      } else if (style === 5) {
+        x = 600 + e.baseX * (.81 + .19 * sin(t * 2.07)) + 77 * sin(t * 1.24)
+        y = e.baseY + 73 + 47 * sin(t * 1.41 + e.col * .51)
+      } else if (style === 6) {
+        x += 42 * cos(t * 1.71 + e.row * 2.2)
+        y += (e.col % 2 ? 36 : -36) * sin(t * 1.54)
+      } else if (style === 7) {
+        x = 600 + e.baseX * (.99 + .13 * sin(t * 1.47)) + 98 * sin(t * .93 + e.row * .4)
+        y = e.baseY + 41 + (e.col > 3 ? 70 : -70) * cos(t * 1.23)
+      } else if (style === 8) {
+        x = 600 + e.baseX + 88 * sin(t * 1.55)
+        y = e.baseY + 50 + 79 * sin(t * 2.23 - e.col * .53)
       }
       x = x * (1 - follow) + sweep * follow + e.baseX * follow * 0.41
       y += follow * 52
@@ -441,17 +464,19 @@ export class Run {
   updateRush() {
     if (this.elapsed >= this.rushTime || this.elapsed < this.incoming) return
     this.incoming = this.elapsed + Math.max(0.42, 0.83 - this.level * 0.105)
-    const lane = 0.5 + 0.365 * sin(this.salvo * 0.78)
+    const lane = .5 + .365 * sin(this.salvo * [.78, .65, .88][this.sector] + this.sector)
     const safe = 76 + 1048 * lane
     const rockSpeed = 295 + Math.min(155, this.level * 52)
+    const drift = this.sector === 1 ? 41 * cos(this.salvo * .48) : 0
     for (let j = 0; j < 11; j++) {
       const x = 64 + j * 107 + 31 * (this.random() - 0.5)
       if (Math.abs(x - safe) < 143 || this.random() < 0.43) continue
-      this.incomingShot(x, -60 - this.random() * 48, 0, rockSpeed, this.random() < 0.24 ? 'popup' : 'rock')
+      const kind = this.random() < [.24, .12, .62][this.sector] ? 'popup' : 'rock'
+      this.incomingShot(x, -60 - this.random() * 48, drift, rockSpeed, kind)
     }
     if (this.salvo % 2 === 0) {
       for (let i = -1; i <= 1; i++) {
-        this.drop(safe + i * 53, -32 - (i + 1) * 40, 'donut')
+        this.drop(safe + i * 53, -32 - (i + 1) * 40, 'donut', drift * 1.42)
         this.drops.at(-1).vy = rockSpeed * this.slow
       }
     }
@@ -467,7 +492,7 @@ export class Run {
     if (b.hp <= 0) return
     b.flash = Math.max(0, b.flash - dt)
     b.x = 600 + 327 * sin(t * (0.65 + 0.09 * act)) + (b.angry ? 46 * sin(t * 2.2) : 0)
-    b.y = 191 + 46 * sin(t * 1.86) + (b.angry ? 21 : 0)
+    b.y = 191 + (act === 2 ? 56 : 0) + 46 * sin(t * 1.86) + (b.angry ? 21 : 0)
     const speed = Math.min(390, 235 + this.level * 19 + (b.angry ? 31 : 0))
     if (t >= this.bossSupply) {
       this.bossSupply = t + 4.6
@@ -538,6 +563,11 @@ export class Run {
       b.age += dt
       b.x += b.vx * dt * this.slow
       b.y += b.vy * dt * this.slow
+      if (this.policy === 1 && !b.bounced && b.kind === 'dot' && (b.x < b.r || b.x > WIDTH - b.r)) {
+        b.x = clamp(b.x, b.r, WIDTH - b.r)
+        b.vx = -b.vx
+        b.bounced = true
+      }
       if (b.y > HEIGHT + 65 || b.x < -70 || b.x > WIDTH + 70) return false
       if (b.y < 645) return true
       for (const p of this.ships) {
@@ -616,7 +646,8 @@ export class Run {
     if (this.phase === 'entry') {
       if (this.boss) {
         const q = clamp(this.elapsed / 1.6, 0, 1)
-        this.boss.y = 191 - (1 - q) ** 3 * 391 + 57 * sin(q * Math.PI)
+        const rest = this.sector === 2 ? 247 : 191
+        this.boss.y = rest - (1 - q) ** 3 * (rest + 200) + 57 * sin(q * Math.PI)
       }
       if (this.elapsed > (this.boss ? 2.75 : 1.52)) {
         this.formation()
@@ -640,6 +671,12 @@ export class Run {
     else if (this.index === 2) this.updateRush()
     else this.updateSwarm(dt)
     if (this.phase === 'wreck') return
+    if (this.policy === 0 && this.elapsed >= this.adTime && (this.index !== 2 || this.elapsed < this.rushTime)) {
+      this.adTime += 3.7
+      const x = 120 + 420 * this.random()
+      this.incomingShot(x, -52, 48, 302, 'popup')
+      this.incomingShot(WIDTH - x, -52, -48, 302, 'popup')
+    }
     this.updateContacts(dt)
     if (this.phase === 'wreck') return
     const finished = this.boss ? this.boss.hp <= 0 : this.index === 2

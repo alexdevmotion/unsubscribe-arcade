@@ -1,7 +1,7 @@
 import { INK, PAPER, GOLD, PINK, MINT, MONO, TITLE, BODY, grad, disk, oval, move, fade, text, line, glow, rect, star, number, pad2 } from './ink.js'
 import { glyph } from './art.js'
 import { WIDTH, HEIGHT, SHIP_Y, randomSequence, clamp } from './game.js'
-import { TREATS } from './content.js'
+import { POLICIES, TREATS } from './content.js'
 
 const TAU = Math.PI * 2
 const sin = Math.sin, cos = Math.cos
@@ -410,6 +410,7 @@ export class Field {
     c.restore()
     if (!clear) {
       let sub = boss ? '“' + g.info.remark + '”' : rush ? 'Auto-fire off. Follow the donuts!' : null
+      if (g.lap && !boss && !rush) sub = POLICIES[g.policy].join(' • ')
       if (g.stage === 0 && !g.lap) sub = g.pilots === 2 ? 'P1  A / D     P2  Left / Right' : small ? 'Drag to steer. Auto-fire is on.' : 'Steer with A / D, arrows or drag. Auto-fire is on.'
       if (sub) text(c, sub, x, y + fs * 1.12, small ? 22 : 27, PAPER, BODY, 'center', w * .92, INK, 6)
     }

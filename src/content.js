@@ -79,3 +79,10 @@ export const FORMS = [
   ['..tppt..', '.ppccpp.', 'mtpppptm', 'ptbttbtp', '..m..m..'],
   ['ptmptpmtp', '.tppmppt.', 'mppctcppm', '.ptmmmtp.', '..mtptm..'],
 ]
+
+// A fresh "policy" governs each optional overtime cycle.
+export const POLICIES = [
+  ['Sponsored posts', 'Extra ads fall in pairs.'],
+  ['Auto-forward', 'Alerts bounce off the sides.'],
+  ['Flash sale', 'Faster spam. Double donut points.'],
+]
