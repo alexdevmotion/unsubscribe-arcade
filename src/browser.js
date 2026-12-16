@@ -44,7 +44,8 @@ function accessible(app) {
   let previousStatus = ''
   return () => {
     const g = app.run
-    const id = [app.screen, g?.phase, g?.wave, g?.ships.map(p => p.life).join('/'), app.muted, app.reduced, app.fullscreen].join('-')
+    const id = [app.screen, g?.phase, g?.wave, g?.ships.map(p => p.life).join('/'),
+      app.muted, app.reduced, app.fullscreen, app.actions.map(a => a.id).join('/')].join('-')
     if (previousStatus === id) return
     previousStatus = id
     let reading = app.screen === 'title' ? 'Unsubscribe! The Battle for Sunday' : app.screen
@@ -127,6 +128,7 @@ async function main() {
   })
   canvas.addEventListener('pointerup', event => app.pointerEnd(...point(event)))
   canvas.addEventListener('pointercancel', event => app.pointerEnd(...point(event),true))
+  canvas.addEventListener('lostpointercapture', event => app.pointerEnd(...point(event),true))
   canvas.addEventListener('contextmenu', event => event.preventDefault())
 
   window.addEventListener('keydown', event => {

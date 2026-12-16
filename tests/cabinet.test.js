@@ -11,6 +11,22 @@ function app(storage) {
 const push = (a,code) => { a.press(code); a.held.delete(code) }
 const frames = (a,n) => {for (let i=0;i<n;i++) a.step(1/60)}
 
+test('all three bosses start the intense track and the next formation restores the theme', () => {
+  const a = app()
+  const sounds = []
+  a.audio.music = track => sounds.push(track)
+  a.audio.sfx = effect => sounds.push(effect)
+  a.start(1)
+  for (const stage of [4,9,14]) {
+    a.run.stage = stage
+    a.run.startWave()
+    assert.deepEqual(sounds.slice(-2), ['intense','boss'])
+    a.run.stage = (stage + 1) % 15
+    a.run.startWave()
+    assert.equal(sounds.at(-1), 'game')
+  }
+})
+
 test('keyboard navigation, automatic pause and recovery after focus returns', () => {
   const a = app()
   a.actions = [{id:'solo'},{id:'duo'},{id:'help'}]

@@ -329,7 +329,8 @@ export class Menus {
       }
       c.restore()
     })
-    this.hint(small ? 'Tap a perk to continue' : app.pad ? 'Use the D-pad and A to choose' : 'Press 1, 2 or 3, or click a perk', y + (small ? 364 : 298))
+    const keys = ['','1','1 or 2','1, 2 or 3'][count]
+    this.hint(small ? 'Tap a perk to continue' : app.pad ? 'Use the D-pad and A to choose' : 'Press ' + keys + ', or click a perk', y + (small ? 364 : 298))
   }
 
   pause() {

@@ -114,14 +114,15 @@ export class Run {
       p.shield ||= this.perks.has('shield')
       if (p.life === 0) p.life = 1
     }
-    this.enter('entry')
     if (this.index === 4) {
-      this.sound('boss')
       const hp = Math.round(([255, 585, 1120][this.sector] + 290 * Math.min(this.lap, 4)) * (this.pilots === 2 ? 1.62 : 1) * (1 + .21 * this.lap))
       this.boss = { type: this.info.face, x: 600, y: -200, hp, max: hp, flash: 0, alert: 0, angry: false, cooldown: 0 }
       this.bossBeam = 4.2
       this.bossSupply = 3.8
     }
+    // Phase listeners choose the soundtrack from the newly assembled wave.
+    this.enter('entry')
+    if (this.boss) this.sound('boss')
   }
 
   formation() {
