@@ -1,0 +1,22 @@
+{
+  "name": "unsubscribe-arcade",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A couch co-op arcade rescue mission for the last day of the weekend.",
+  "type": "module",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "start": "node tools/server.mjs",
+    "dev": "node tools/server.mjs",
+    "build": "node tools/build.mjs",
+    "test": "node --test",
+    "preview:art": "node tools/render.mjs"
+  },
+  "devDependencies": {
+    "@fontsource/bungee": "^5.3.1",
+    "@fontsource/nunito-sans": "^5.3.1",
+    "@fontsource/space-mono": "^5.3.1",
+    "@napi-rs/canvas": "^1.2.1",
+    "esbuild": "^0.28.2"
+  }
+}
