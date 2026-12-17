@@ -1,5 +1,7 @@
 # Unsubscribe!
 
+[**▶ Play now in your browser**](https://alexdevmotion.github.io/unsubscribe-arcade/)
+
 [**Download the offline game**](https://github.com/alexdevmotion/unsubscribe-arcade/releases/latest/download/Unsubscribe.html) · [Watch gameplay](https://github.com/alexdevmotion/unsubscribe-arcade/releases/latest/download/Unsubscribe.mp4)
 
 ![Pip and Dot flee the inbox in their flying bakery van.](docs/cover.webp)
